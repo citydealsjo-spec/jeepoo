@@ -1,0 +1,15 @@
+{
+  "name": "jeepoo-cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jeepoo on Cloudflare Workers (free plan): Durable Object SQLite database + Workers static assets.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --var ENVIRONMENT:development --var NODE_ENV:development --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node scripts/smoke-test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}

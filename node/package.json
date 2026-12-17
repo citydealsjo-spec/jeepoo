@@ -1,0 +1,15 @@
+{
+  "name": "jeepoo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jeepoo — a mobile-first, multi-vendor marketplace with WhatsApp-first buyer/seller communication.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/smoke-test.js"
+  }
+}
