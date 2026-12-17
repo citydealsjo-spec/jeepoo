@@ -218,7 +218,10 @@ export function pcmBase64ToWav(base64, sampleRate = 24000, channels = 1) {
 /* ----------------------------------- STT ----------------------------------- */
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_STT_PROMPT = 'Transcribe the speech in this recording verbatim, in the language actually spoken (Jordanian/Levantine Arabic dialects included). Reply with ONLY the transcript text — no labels, no quotes, no explanations, no markdown.';
+/** Whisper vocabulary hint (bias only, never forces a language). */
+const WHISPER_BIAS_PROMPT = 'مرحباً، أريد استشارة قانونية عن الإيجار والعمل وحماية المستهلك. Hello, I have a legal question.';
+
+const GEMINI_STT_PROMPT = 'Transcribe the speech in this recording verbatim, in the language actually spoken. The speaker may use Jordanian/Levantine Arabic or English; never translate. Reply with ONLY the transcript text — no labels, no quotes, no explanations, no markdown.';
 
 export function geminiAudioMime(rawType) {
   const base = (rawType || '').split(';')[0].trim().toLowerCase();
@@ -282,7 +285,7 @@ async function transcribeWithGemini({ audio, locale, env, key, timeoutMs, fetchI
     contents: [{
       parts: [
         { inlineData: { mimeType: geminiAudioMime(audio.type), data: bytesToBase64(buf) } },
-        { text: `${GEMINI_STT_PROMPT} Expected language: ${locale === 'ar' ? 'Arabic' : 'English'}.` },
+        { text: GEMINI_STT_PROMPT },
       ],
     }],
   };
@@ -372,7 +375,10 @@ export async function transcribeWithProvider(opts) {
   const upstream = new FormData();
   upstream.append('file', audio, fileName);
   upstream.append('model', model);
-  upstream.append('language', locale);
+  // No forced language: the page language is not the speaker's language. A forced
+  // 'en' turned Arabic speech into random-script text. Whisper auto-detects; the
+  // Arabic prompt only biases vocabulary.
+  upstream.append('prompt', WHISPER_BIAS_PROMPT);
   upstream.append('response_format', 'json');
 
   const { signal, done } = abortWithTimeout(timeoutMs);
