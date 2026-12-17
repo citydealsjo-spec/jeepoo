@@ -20,7 +20,6 @@
       <form id="header-search" class="header-search" role="search">
         <label class="sr-only" for="header-search-input" data-i18n="search_label">بحث في المنتجات والمتاجر</label>
         <input id="header-search-input" type="search" data-i18n-ph="search_ph" placeholder="ابحث عن منتجات ومتاجر…" autocomplete="off">
-        <button type="button" class="search-mic" data-voice-search="header-search-input" data-i18n-aria="voice_search_aria" aria-label="بحث صوتي">🎤</button>
         <button type="submit" data-i18n="search_btn">بحث</button>
       </form>
       <nav class="header-nav" aria-label="Main">
@@ -39,7 +38,6 @@
     <form id="mobile-search" class="mobile-search" role="search">
       <label class="sr-only" for="mobile-search-input" data-i18n="search_label">بحث في المنتجات والمتاجر</label>
       <input id="mobile-search-input" type="search" data-i18n-ph="search_ph_mobile" placeholder="ابحث على Jeepoo…" autocomplete="off">
-      <button type="button" class="search-mic" data-voice-search="mobile-search-input" data-i18n-aria="voice_search_aria" aria-label="بحث صوتي">🎤</button>
       <button type="submit" data-i18n="search_btn">بحث</button>
     </form>
   </header>
@@ -72,41 +70,7 @@
     <a href="#/account" data-nav="account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="bottom_account">الحساب</span></a>
   </nav>
 
-  <!-- Hands-free voice assistant -->
-  <button type="button" id="voice-fab" class="voice-fab" data-i18n-aria="va_open_aria" aria-label="المساعد الصوتي">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-    <span class="voice-fab-label" data-i18n="va_fab">تحدث</span>
-  </button>
-  <section id="voice-panel" class="voice-panel" hidden aria-label="Voice assistant">
-    <div class="voice-panel-head">
-      <div>
-        <h2 data-i18n="va_title">مساعد Jeepoo الصوتي</h2>
-        <p data-i18n="va_sub">تحدث دون لمس الشاشة: ابحث عن منتجات ومتاجر، افتح السلة، أو تحدث مع البائع.</p>
-      </div>
-      <button type="button" class="icon-btn" id="voice-close" data-i18n-aria="va_close_aria" aria-label="إغلاق">✕</button>
-    </div>
-    <div id="voice-status" class="voice-status" data-i18n="va_idle">اضغط زر التحدث ثم قل طلبك</div>
-    <div id="voice-transcript" class="voice-transcript" aria-live="polite"></div>
-    <div id="voice-response" class="voice-response" aria-live="polite"></div>
-    <div class="voice-actions">
-      <button type="button" class="btn btn-primary" id="voice-talk">🎤 <span data-i18n="va_talk">تحدث الآن</span></button>
-      <button type="button" class="btn btn-outline" id="voice-stop" data-i18n="va_stop">إيقاف الصوت</button>
-      <button type="button" class="btn btn-wa" id="voice-repeat" data-i18n="va_repeat">استمع مجدداً</button>
-    </div>
-    <button type="button" class="btn btn-wa btn-block" id="voice-live-start" style="margin-top:10px">📞 <span data-i18n="va_live">مكالمة صوتية مباشرة</span></button>
-    <div id="voice-live-area" hidden>
-      <div id="voice-live-status" class="voice-status"></div>
-      <div id="voice-live-transcript" class="voice-transcript" data-placeholder="المكالمة مباشرة — تحدث الآن…"></div>
-      <button type="button" class="btn btn-danger btn-block" id="voice-live-end" style="margin-top:8px" data-i18n="va_live_end">إنهاء المكالمة</button>
-    </div>
-    <p class="voice-examples-title" data-i18n="va_try">جرّب أن تقول:</p>
-    <div id="voice-examples" class="chips" style="padding-bottom:2px"></div>
-    <p class="voice-note" data-i18n="va_note">التعرف على الصوت يتم عبر متصفحك (Web Speech). في Chrome قد يُرسل الصوت إلى خوادم Google للتعرف عليه.</p>
-  </section>
-
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="/voice.js"></script>
-  <script src="/voice-live.js"></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

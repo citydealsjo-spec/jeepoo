@@ -449,7 +449,7 @@ function openInquiry({ product = null, store = null } = {}) {
         <div class="field"><label for="iq-name">Your name</label><input id="iq-name" name="name" type="text" autocomplete="name"></div>
         <div class="field"><label for="iq-phone">Your WhatsApp number *</label><input id="iq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+96279…" required><div class="hint">The seller replies to this number.</div></div>
         <div class="field"><label for="iq-email">Email (optional)</label><input id="iq-email" name="email" type="email" autocomplete="email"></div>
-        <div class="field"><div class="field-label-row"><label for="iq-message">Message</label><button type="button" class="btn btn-outline btn-sm mic-dictate-btn" id="iq-mic">🎤 ${bi('إملاء صوتي', 'Dictate')}</button></div><textarea id="iq-message" name="message"></textarea><div class="hint">${bi('اضغط الميكروفون وتحدث — ستُكتب رسالتك تلقائياً دون لمس الكيبورد.', 'Tap the mic and speak — your message will be typed for you, hands-free.')}</div></div>
+        <div class="field"><div class="field-label-row"><label for="iq-message">Message</label></div><textarea id="iq-message" name="message"></textarea></div>
         <div class="field-error" id="iq-error"></div>
         <button class="btn btn-wa btn-block" type="submit">${WA_ICON} Send on WhatsApp</button>
       </form>
