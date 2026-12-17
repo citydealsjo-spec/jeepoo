@@ -2294,12 +2294,158 @@ for (const formId of ['header-search', 'mobile-search']) {
   });
 }
 
+/* ------------------------------ Text chat -------------------------------- */
+/* Text-only shopping helper. The decisions (what the shopper meant) live in
+   chat-intents.js, which has tests. This part only shows messages, runs the
+   product or store search the shopper asks for, and links to the right page.
+   Nothing is stored; the chat starts fresh on each visit. */
+
+const chatIntents = window.JeepooChatIntents;
+const CHAT_LINKS = { stores: '#/stores', sell: '#/sell', orders: '#/orders', cart: '#/cart', prohibited: '#/prohibited' };
+const CHAT_LINK_LABEL = {
+  stores: ['تصفح المتاجر', 'Browse stores'],
+  sell: ['بع على Jeepoo', 'Sell on Jeepoo'],
+  orders: ['طلباتي', 'My orders'],
+  cart: ['سلتي', 'My cart'],
+  prohibited: ['الأصناف المحظورة', 'Prohibited items'],
+};
+let chatBusy = false;
+
+function chatAppend(role, html) {
+  const log = $('#chat-log');
+  if (!log) return;
+  const row = document.createElement('div');
+  row.className = `chat-msg chat-msg-${role}`;
+  row.innerHTML = html;
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+
+function chatRenderChips() {
+  const holder = $('#chat-chips');
+  if (!holder) return;
+  const labels = chatIntents.CHIPS[lang === 'en' ? 'en' : 'ar'];
+  holder.innerHTML = labels.map((label) => `<button type="button" class="chip" data-chat-chip="${esc(label)}">${esc(label)}</button>`).join('');
+}
+
+function chatBotSay(key, links = []) {
+  const linkHtml = links.map((k) => {
+    const label = CHAT_LINK_LABEL[k];
+    return `<a class="btn btn-outline btn-sm" href="${CHAT_LINKS[k]}">${esc(bi(label[0], label[1]))}</a>`;
+  }).join(' ');
+  chatAppend('bot', `<p>${esc(chatIntents.copy(key, lang))}</p>${linkHtml ? `<p class="chat-links">${linkHtml}</p>` : ''}`);
+}
+
+async function chatSearch(query) {
+  const data = await api(`/api/products?${new URLSearchParams({ q: query, limit: '5' })}`);
+  if (data.products?.length) {
+    const items = data.products.slice(0, 5).map((p) => `<li><a href="#/product/${esc(p.id)}">${esc(p.title)}</a> <span class="chat-price">${money(p.priceCents)}</span></li>`).join('');
+    chatAppend('bot', `<p>${esc(bi(`وجدت ${data.total ?? data.products.length} منتجاً:`, `Found ${data.total ?? data.products.length} product(s):`))}</p><ul class="chat-results">${items}</ul>`);
+    return;
+  }
+  const stores = await api(`/api/stores?${new URLSearchParams({ q: query })}`);
+  if (stores.stores?.length) {
+    const items = stores.stores.slice(0, 3).map((s) => `<li><a href="#/store/${esc(s.slug)}">${esc(s.name)}</a></li>`).join('');
+    chatAppend('bot', `<p>${esc(bi('لم أجد منتجات بهذا الاسم، لكن هذه متاجر قد تهمك:', 'No products by that name, but these stores may help:'))}</p><ul class="chat-results">${items}</ul>`);
+    return;
+  }
+  chatBotSay('noResults', ['stores']);
+}
+
+async function chatSend(raw) {
+  const text = String(raw || '').trim().slice(0, 200);
+  if (!text || chatBusy || !chatIntents) return;
+  chatAppend('user', `<p>${esc(text)}</p>`);
+  const plan = chatIntents.planReply(text);
+  if (plan.kind === 'empty') return;
+  if (plan.kind === 'search') {
+    chatBusy = true;
+    try { await chatSearch(plan.query); }
+    catch { chatBotSay('unknown', ['stores']); }
+    finally { chatBusy = false; }
+    return;
+  }
+  const linkFor = { stores: ['stores'], sell: ['sell'], orders: ['orders'], cart: ['cart'], prohibited: ['prohibited'] };
+  chatBotSay(plan.kind, linkFor[plan.kind] || []);
+}
+
+function initChat() {
+  if (!chatIntents || document.getElementById('chat-fab')) return;
+
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.id = 'chat-fab';
+  fab.className = 'chat-fab';
+  fab.setAttribute('aria-controls', 'chat-panel');
+  fab.setAttribute('aria-expanded', 'false');
+
+  const panel = document.createElement('section');
+  panel.id = 'chat-panel';
+  panel.className = 'chat-panel';
+  panel.hidden = true;
+  panel.innerHTML = `
+    <header class="chat-head">
+      <strong class="chat-title"></strong>
+      <button type="button" class="chat-close" aria-label="Close">×</button>
+    </header>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chips chat-chips" id="chat-chips"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input id="chat-input" name="msg" type="text" maxlength="200" required>
+      <button type="submit" class="btn btn-primary chat-send"></button>
+    </form>`;
+  document.body.append(fab, panel);
+
+  let greeted = false;
+  const labelsFor = () => {
+    const isEn = lang === 'en';
+    fab.innerHTML = `<span aria-hidden="true">💬</span> ${isEn ? 'Ask Jeepoo' : 'اسأل Jeepoo'}`;
+    fab.setAttribute('aria-label', isEn ? 'Open the Jeepoo chat' : 'افتح محادثة Jeepoo');
+    $('.chat-title', panel).textContent = isEn ? 'Jeepoo assistant' : 'مساعد Jeepoo';
+    $('.chat-close', panel).setAttribute('aria-label', isEn ? 'Close' : 'إغلاق');
+    $('#chat-input', panel).placeholder = isEn ? 'Type what you are looking for…' : 'اكتب ما تبحث عنه…';
+    $('#chat-input', panel).setAttribute('aria-label', isEn ? 'Your message' : 'رسالتك');
+    $('.chat-send', panel).textContent = isEn ? 'Send' : 'إرسال';
+    chatRenderChips();
+  };
+
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    fab.hidden = open;
+    fab.setAttribute('aria-expanded', String(open));
+    if (open) {
+      labelsFor();
+      if (!greeted) { greeted = true; chatBotSay('greet'); }
+      $('#chat-input', panel).focus();
+    } else {
+      fab.focus();
+    }
+  };
+
+  fab.addEventListener('click', () => setOpen(true));
+  $('.chat-close', panel).addEventListener('click', () => setOpen(false));
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  $('#chat-form', panel).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#chat-input', panel);
+    const value = input.value;
+    input.value = '';
+    chatSend(value);
+  });
+  $('#chat-chips', panel).addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-chat-chip]');
+    if (chip) chatSend(chip.dataset.chatChip);
+  });
+  labelsFor();
+}
+
 /* -------------------------------- Boot ---------------------------------- */
 
 (async function boot() {
   applyStaticI18n();
   document.getElementById('lang-toggle')?.addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
   initVoiceAssistant();
+  initChat();
   // Live search: results update as the user types (debounced, focus preserved —
   // the header inputs live outside #app and are never re-rendered).
   for (const id of ['header-search-input', 'mobile-search-input']) {
